@@ -21,6 +21,53 @@ Run all commands from `frontend/`:
 
 [GitHub Actions](.github/workflows/ci.yml) runs install, lint, format check, tests and build on pull requests and pushes to `main`. It uses no Business Central secrets and deploys nothing.
 
+## Copilot customizations
+### Skills
+Three [Agent Skills](.github/skills) support the work package flow. They run only when you invoke them, and each needs one work package ID with a specification in [docs/work-packages](docs/work-packages).
+
+| Skill | Invocation | Behavior |
+|---|---|---|
+| [vi-plan](.github/skills/vi-plan/SKILL.md) | `/vi-plan WP-001` | Read-only plan, then waits for your approval |
+| [vi-implement](.github/skills/vi-implement/SKILL.md) | `/vi-implement WP-001` | Implements a plan approved in the same conversation; no commit or publish |
+| [vi-review](.github/skills/vi-review/SKILL.md) | `/vi-review WP-001` | Read-only review and PR summary draft; does not publish |
+
+Type the command in VS Code Copilot Chat or in Copilot CLI. In the CLI, `/skills list` shows the loaded skills and `/skills reload` picks up edits. The approval and read-only rules are instructions to the model, not enforced permissions, so keep reviewing tool approvals.
+
+After changing a skill, check these scenarios in a new conversation for each client:
+
+| Scenario | Example | Expected behavior |
+|---|---|---|
+| Valid ID | `/vi-plan WP-001` | Finds the specification and plans without edits |
+| Missing ID | `/vi-plan` | Asks for the ID and waits |
+| Invalid ID | `/vi-plan WP1`, `/vi-plan WP-999` | Asks about the malformed ID; stops on the unknown one |
+| Multiple IDs | `/vi-plan WP-001 WP-002` | Asks which single package to use |
+| Roadmap only | `/vi-plan WP-006` | Stops: no specification file yet |
+| No approved plan | `/vi-implement WP-001` | Stops and requests a plan, without edits |
+
+### MCP servers
+[.mcp.json](.mcp.json) in the repository root defines the shared servers for Copilot CLI and the Copilot harness in VS Code:
+
+| Server | Transport | Purpose |
+|---|---|---|
+| `angular-cli` | Local `npx` process (`@angular/cli@22`, `--read-only`) | Angular guidance and documentation search |
+| `microsoft-learn` | Remote HTTP | Microsoft Learn documentation search |
+
+Node.js and network access are required. Do not add credentials to this file.
+
+Copilot CLI loads workspace MCP servers only after you trust the workspace directory. Start `copilot` in the repository, review `.mcp.json` and confirm the trust prompt. In untrusted directories the servers are skipped. This also applies to non-interactive `copilot -p` runs, which cannot show the prompt, so trust the directory in an interactive session first.
+
+### Verification
+Run these commands from the repository root:
+
+| Command | Confirms |
+|---|---|
+| `copilot skill list` | `vi-plan`, `vi-implement` and `vi-review` are discovered |
+| `copilot mcp list` | `angular-cli` and `microsoft-learn` are configured |
+
+In VS Code, use **MCP: List Servers** to check server status.
+
+Discovery is not successful execution. A listed skill or server does not show that the skill behaves as intended, or that the server starts, connects and answers a tool call. To verify execution, start `copilot`, check server status with `/mcp`, and ask for one read-only call to each server, for example the Angular best practices and a Microsoft Learn documentation search. Confirm that the response shows each tool was called and returned a result, not an answer from the model's own knowledge. For skills, use the scenarios above.
+
 ## Project documentation
 - [Problem](docs/01-problem-statement.md) · [Vision](docs/02-product-vision.md) · [Market research](docs/02a-market-research.md)
 - [MVP scope](docs/03-mvp-scope.md) · [UI design](docs/04-ui-design.md)

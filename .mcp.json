@@ -1,0 +1,24 @@
+{
+	"mcpServers": {
+		"angular-cli": {
+			"type": "stdio",
+			"command": "npx",
+			"args": [
+				"-y",
+				"@angular/cli@22",
+				"mcp",
+				"--read-only"
+			],
+			"tools": [
+				"*"
+			]
+		},
+		"microsoft-learn": {
+			"type": "http",
+			"url": "https://learn.microsoft.com/api/mcp",
+			"tools": [
+				"*"
+			]
+		}
+	}
+}

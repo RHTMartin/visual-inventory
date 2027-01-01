@@ -1,2 +1,4 @@
 frontend/** text=auto eol=lf
 .github/workflows/** text=auto eol=lf
+.github/skills/** text=auto eol=lf
+.mcp.json text eol=lf
